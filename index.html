@@ -11,11 +11,11 @@
     body { font-family: 'Noto Sans Thai', sans-serif; }
     @media print {
       .no-print { display: none !important; }
-      body { background: #fff !important; color: #000 !important; font-size: 10px; }
+      body { background: #fff !important; color: #000 !important; font-size: 9px; }
       .print-container { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
       table { width: 100%; border-collapse: collapse; }
-      th, td { border: 1px solid #444 !important; padding: 4px !important; }
-      @page { size: A4 landscape; margin: 10mm; }
+      th, td { border: 1px solid #444 !important; padding: 3px !important; }
+      @page { size: A4 landscape; margin: 8mm; }
       .page-break { page-break-before: always; }
     }
   </style>
@@ -60,7 +60,7 @@
     <header class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
         <h1 id="storeTitle" class="text-xl font-bold text-slate-900">ระบบบัญชีหลังร้าน</h1>
-        <p class="text-xs text-slate-500">สรุปรายรับ 3 ผลัด • เป้าการขาย • ย้อนหลัง 2 ปี</p>
+        <p class="text-xs text-slate-500">สรุปรายรับ 3 ผลัด • เป้าการขาย • ตัดจ่าย/ต้นทุน • ย้อนหลัง 2 ปี</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 no-print">
         <select id="selectYear" onchange="loadDashboard()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white font-medium"></select>
@@ -100,8 +100,24 @@
       </div>
     </section>
 
-    <!-- 3 Dashboard Charts -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <!-- Payout / Cost Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-amber-200 p-4">
+        <p class="text-xs text-amber-700">รวมตัดจ่ายทั้งเดือน</p>
+        <p id="kpiPayout" class="text-2xl font-bold text-amber-600 mt-1">฿0</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-rose-200 p-4">
+        <p class="text-xs text-rose-700">รวมต้นทุนทั้งเดือน</p>
+        <p id="kpiCost" class="text-2xl font-bold text-rose-600 mt-1">฿0</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-teal-200 p-4">
+        <p class="text-xs text-teal-700">รวมส่วนต่าง (ตัดจ่าย - ต้นทุน)</p>
+        <p id="kpiPayoutDiff" class="text-2xl font-bold text-teal-600 mt-1">฿0</p>
+      </div>
+    </section>
+
+    <!-- 4 Dashboard Charts -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <!-- Chart 1: ประเภทเงินเข้าทั้งเดือน -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col">
         <h3 class="text-sm font-bold text-slate-800 mb-3">1. ประเภทเงินเข้าทั้งเดือน (บาท)</h3>
@@ -126,6 +142,14 @@
           <canvas id="chartYearly"></canvas>
         </div>
       </div>
+
+      <!-- Chart 4: สรุปตัดจ่าย ต้นทุน ส่วนต่าง ทั้งเดือน -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col">
+        <h3 class="text-sm font-bold text-slate-800 mb-3">4. สรุปตัดจ่าย / ต้นทุน / ส่วนต่าง (ทั้งเดือน)</h3>
+        <div class="relative flex-1 min-h-[240px]">
+          <canvas id="chartPayoutCost"></canvas>
+        </div>
+      </div>
     </section>
 
     <!-- Daily Table -->
@@ -140,16 +164,19 @@
         <table class="w-full text-xs text-left">
           <thead class="bg-slate-100 text-slate-700 font-semibold">
             <tr>
-              <th class="p-2.5 border-b">วันที่</th>
-              <th class="p-2.5 border-b text-right">เป้าวันนั้น</th>
-              <th class="p-2.5 border-b text-right">เงินสด</th>
-              <th class="p-2.5 border-b text-right">ทรูวอลเล็ต</th>
-              <th class="p-2.5 border-b text-right">บัตรเติมเงิน</th>
-              <th class="p-2.5 border-b text-right">บัตรเครดิต</th>
-              <th class="p-2.5 border-b text-right">บัตรเดบิต</th>
-              <th class="p-2.5 border-b text-right bg-indigo-50 text-indigo-800">รวมรายวัน</th>
-              <th class="p-2.5 border-b">พนักงานเข้างาน (เช้า / เย็น / ดึก)</th>
-              <th class="p-2.5 border-b text-center no-print">จัดการ</th>
+              <th class="p-2 border-b">วันที่</th>
+              <th class="p-2 border-b text-right">เป้า</th>
+              <th class="p-2 border-b text-right">เงินสด</th>
+              <th class="p-2 border-b text-right">ทรูวอลเล็ต</th>
+              <th class="p-2 border-b text-right">บัตรเติมเงิน</th>
+              <th class="p-2 border-b text-right">บัตรเครดิต</th>
+              <th class="p-2 border-b text-right">บัตรเดบิต</th>
+              <th class="p-2 border-b text-right bg-indigo-50 text-indigo-800">รวมรายวัน</th>
+              <th class="p-2 border-b text-right bg-amber-50 text-amber-800">ตัดจ่าย</th>
+              <th class="p-2 border-b text-right bg-rose-50 text-rose-800">ต้นทุน</th>
+              <th class="p-2 border-b text-right bg-teal-50 text-teal-800">ส่วนต่าง</th>
+              <th class="p-2 border-b">พนักงาน (เช้า / เย็น / ดึก)</th>
+              <th class="p-2 border-b text-center no-print">จัดการ</th>
             </tr>
           </thead>
           <tbody id="dailyTableBody" class="divide-y divide-slate-100"></tbody>
@@ -176,6 +203,29 @@
 
       <!-- Shift Sections -->
       <div id="shiftFormsContainer" class="space-y-4"></div>
+
+      <!-- Payout & Cost Section -->
+      <div class="bg-teal-50/60 border border-teal-200 rounded-xl p-4 space-y-3">
+        <h4 class="font-bold text-sm text-teal-900">รายการตัดจ่าย & ต้นทุนประจำวัน</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="text-xs font-medium text-amber-800">ตัดจ่าย (บาท)</label>
+            <input id="inputPayout" type="number" min="0" step="any" oninput="calcModalPayoutDiff()"
+              class="w-full mt-1 px-3 py-1.5 bg-white border border-amber-300 rounded-lg text-right font-semibold text-sm" placeholder="0" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-rose-800">ต้นทุน (บาท)</label>
+            <input id="inputCost" type="number" min="0" step="any" oninput="calcModalPayoutDiff()"
+              class="w-full mt-1 px-3 py-1.5 bg-white border border-rose-300 rounded-lg text-right font-semibold text-sm" placeholder="0" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-teal-800">ส่วนต่าง (ตัดจ่าย - ต้นทุน)</label>
+            <div id="previewPayoutDiff" class="w-full mt-1 px-3 py-1.5 bg-white/80 border border-teal-300 rounded-lg text-right font-bold text-sm text-teal-700">
+              ฿0
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="flex items-center justify-end gap-2 pt-3 border-t">
         <button onclick="closeEntryModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-medium">ยกเลิก</button>
@@ -229,7 +279,7 @@
       data: null,
       employees: [],
       editingDate: '',
-      charts: { payments: null, target: null, yearly: null }
+      charts: { payments: null, target: null, yearly: null, payoutCost: null }
     };
 
     const fmt = n => '฿' + Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 });
@@ -335,11 +385,19 @@
       const diffEl = document.getElementById('kpiDiff');
       diffEl.textContent = (diff >= 0 ? '+' : '') + fmt(diff);
       diffEl.className = `text-2xl font-bold mt-1 ${diff >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+
+      document.getElementById('kpiPayout').textContent = fmt(d.monthPayout || 0);
+      document.getElementById('kpiCost').textContent = fmt(d.monthCost || 0);
+      const pDiff = (d.monthPayout || 0) - (d.monthCost || 0);
+      const pDiffEl = document.getElementById('kpiPayoutDiff');
+      pDiffEl.textContent = (pDiff >= 0 ? '+' : '') + fmt(pDiff);
+      pDiffEl.className = `text-2xl font-bold mt-1 ${pDiff >= 0 ? 'text-teal-600' : 'text-rose-600'}`;
     }
 
     function renderCharts() {
       const d = state.data;
 
+      // Chart 1: Payment Breakdown
       if (state.charts.payments) state.charts.payments.destroy();
       const pVals = PAYMENT_FIELDS.map(f => d.paymentTotals[f.key] || 0);
       const pLabels = PAYMENT_FIELDS.map(f => f.label);
@@ -356,6 +414,7 @@
         </div>
       `).join('');
 
+      // Chart 2: Target vs Actual
       if (state.charts.target) state.charts.target.destroy();
       state.charts.target = new Chart(document.getElementById('chartTarget'), {
         type: 'bar',
@@ -375,6 +434,7 @@
         }
       });
 
+      // Chart 3: 12 Months
       if (state.charts.yearly) state.charts.yearly.destroy();
       state.charts.yearly = new Chart(document.getElementById('chartYearly'), {
         type: 'bar',
@@ -394,6 +454,28 @@
           scales: { y: { beginAtZero: true } }
         }
       });
+
+      // Chart 4: Payout / Cost / Diff
+      if (state.charts.payoutCost) state.charts.payoutCost.destroy();
+      const monthPayout = d.monthPayout || 0;
+      const monthCost = d.monthCost || 0;
+      const monthPayoutDiff = monthPayout - monthCost;
+      state.charts.payoutCost = new Chart(document.getElementById('chartPayoutCost'), {
+        type: 'bar',
+        data: {
+          labels: ['ตัดจ่าย', 'ต้นทุน', 'ส่วนต่าง (ตัดจ่าย - ต้นทุน)'],
+          datasets: [{
+            data: [monthPayout, monthCost, monthPayoutDiff],
+            backgroundColor: ['#f59e0b', '#f43f5e', monthPayoutDiff >= 0 ? '#14b8a6' : '#e11d48'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
     }
 
     function renderTable() {
@@ -405,8 +487,9 @@
 
       for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const rec = monthRecords[dateStr] || { target: 0, morning: {}, evening: {}, night: {}, dailyTotal: 0 };
+        const rec = monthRecords[dateStr] || { target: 0, morning: {}, evening: {}, night: {}, dailyTotal: 0, payout: 0, cost: 0, payoutDiff: 0 };
         const sumType = k => (Number(rec.morning[k]) || 0) + (Number(rec.evening[k]) || 0) + (Number(rec.night[k]) || 0);
+        const pDiff = (Number(rec.payout) || 0) - (Number(rec.cost) || 0);
         const staffText = [
           `ช: ${(rec.morning.staff || []).join(',') || '-'}`,
           `ย: ${(rec.evening.staff || []).join(',') || '-'}`,
@@ -415,16 +498,19 @@
 
         html += `
           <tr class="hover:bg-slate-50">
-            <td class="p-2.5 font-medium whitespace-nowrap">${dateStr}</td>
-            <td class="p-2.5 text-right text-amber-700">${fmt(rec.target)}</td>
-            <td class="p-2.5 text-right">${fmt(sumType('cash'))}</td>
-            <td class="p-2.5 text-right">${fmt(sumType('truewallet'))}</td>
-            <td class="p-2.5 text-right">${fmt(sumType('topup'))}</td>
-            <td class="p-2.5 text-right">${fmt(sumType('credit'))}</td>
-            <td class="p-2.5 text-right">${fmt(sumType('debit'))}</td>
-            <td class="p-2.5 text-right font-bold bg-indigo-50/60 text-indigo-900">${fmt(rec.dailyTotal)}</td>
-            <td class="p-2.5 text-[11px] text-slate-600">${staffText}</td>
-            <td class="p-2.5 text-center no-print">
+            <td class="p-2 font-medium whitespace-nowrap">${dateStr}</td>
+            <td class="p-2 text-right text-amber-700">${fmt(rec.target)}</td>
+            <td class="p-2 text-right">${fmt(sumType('cash'))}</td>
+            <td class="p-2 text-right">${fmt(sumType('truewallet'))}</td>
+            <td class="p-2 text-right">${fmt(sumType('topup'))}</td>
+            <td class="p-2 text-right">${fmt(sumType('credit'))}</td>
+            <td class="p-2 text-right">${fmt(sumType('debit'))}</td>
+            <td class="p-2 text-right font-bold bg-indigo-50/60 text-indigo-900">${fmt(rec.dailyTotal)}</td>
+            <td class="p-2 text-right bg-amber-50/40 text-amber-800">${fmt(rec.payout || 0)}</td>
+            <td class="p-2 text-right bg-rose-50/40 text-rose-800">${fmt(rec.cost || 0)}</td>
+            <td class="p-2 text-right font-semibold bg-teal-50/40 ${pDiff >= 0 ? 'text-teal-700' : 'text-rose-600'}">${fmt(pDiff)}</td>
+            <td class="p-2 text-[11px] text-slate-600">${staffText}</td>
+            <td class="p-2 text-center no-print">
               <button onclick="openEntryModal('${dateStr}')" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-xs">
                 แก้ไข
               </button>
@@ -435,11 +521,23 @@
       tbody.innerHTML = html;
     }
 
+    function calcModalPayoutDiff() {
+      const payout = Number(document.getElementById('inputPayout').value) || 0;
+      const cost = Number(document.getElementById('inputCost').value) || 0;
+      const diff = payout - cost;
+      const el = document.getElementById('previewPayoutDiff');
+      el.textContent = (diff >= 0 ? '' : '') + fmt(diff);
+      el.className = `w-full mt-1 px-3 py-1.5 bg-white/80 border border-teal-300 rounded-lg text-right font-bold text-sm ${diff >= 0 ? 'text-teal-700' : 'text-rose-600'}`;
+    }
+
     function openEntryModal(dateStr) {
       state.editingDate = dateStr;
       document.getElementById('modalDateTitle').textContent = `บันทึกยอดขายวันที่ ${dateStr}`;
-      const rec = state.data.monthRecords[dateStr] || { target: 0, morning: {}, evening: {}, night: {} };
+      const rec = state.data.monthRecords[dateStr] || { target: 0, morning: {}, evening: {}, night: {}, payout: 0, cost: 0 };
       document.getElementById('inputTarget').value = rec.target || '';
+      document.getElementById('inputPayout').value = rec.payout || '';
+      document.getElementById('inputCost').value = rec.cost || '';
+      calcModalPayoutDiff();
 
       const container = document.getElementById('shiftFormsContainer');
       container.innerHTML = SHIFTS.map(s => {
@@ -484,7 +582,9 @@
     async function saveDailyEntry() {
       const record = {
         date: state.editingDate,
-        target: Number(document.getElementById('inputTarget').value) || 0
+        target: Number(document.getElementById('inputTarget').value) || 0,
+        payout: Number(document.getElementById('inputPayout').value) || 0,
+        cost: Number(document.getElementById('inputCost').value) || 0
       };
       SHIFTS.forEach(s => {
         const obj = {};
