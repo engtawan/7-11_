@@ -11,12 +11,70 @@
     body { font-family: 'Noto Sans Thai', sans-serif; }
     @media print {
       .no-print { display: none !important; }
-      body { background: #fff !important; color: #000 !important; font-size: 9px; }
-      .print-container { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
-      table { width: 100%; border-collapse: collapse; }
-      th, td { border: 1px solid #444 !important; padding: 3px !important; }
-      @page { size: A4 landscape; margin: 8mm; }
-      .page-break { page-break-before: always; }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      .print-container {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      .print-page {
+        page-break-after: always;
+        break-after: page;
+        padding-top: 8px;
+      }
+      .print-page-last {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-charts-pair {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 16px !important;
+        align-items: stretch !important;
+      }
+      .print-chart-box {
+        height: 145mm !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .print-table-section {
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .print-table-wrap {
+        overflow: visible !important;
+      }
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 9px !important;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      th, td {
+        border: 1px solid #64748b !important;
+        padding: 4px 5px !important;
+      }
     }
   </style>
 </head>
@@ -56,70 +114,73 @@
   <!-- Main Container -->
   <div class="max-w-7xl mx-auto p-4 md:p-6 space-y-6 print-container">
 
-    <!-- Header -->
-    <header class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <h1 id="storeTitle" class="text-xl font-bold text-slate-900">ระบบบัญชีหลังร้าน</h1>
-        <p class="text-xs text-slate-500">สรุปรายรับ 3 ผลัด • เป้าการขาย • ตัดจ่าย/ต้นทุน • ย้อนหลัง 2 ปี</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 no-print">
-        <select id="selectYear" onchange="loadDashboard()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white font-medium"></select>
-        <select id="selectMonth" onchange="loadDashboard()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white font-medium"></select>
-        <button onclick="openEmployeeModal()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium">
-          ตั้งค่าพนักงาน
-        </button>
-        <button onclick="loadDashboard()" class="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-sm font-medium">
-          รีเฟรช
-        </button>
-        <button onclick="window.print()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium">
-          พิมพ์ PDF
-        </button>
-        <button onclick="logout()" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-sm font-medium">
-          ออก
-        </button>
-      </div>
-    </header>
+    <!-- PAGE 1 (Print): Header + All Summary Cards -->
+    <div class="space-y-6 print-page">
+      <!-- Header -->
+      <header class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 id="storeTitle" class="text-xl font-bold text-slate-900">ระบบบัญชีหลังร้าน</h1>
+          <p id="printPeriodSubtitle" class="text-xs text-slate-500">สรุปรายรับ 3 ผลัด • เป้าการขาย • ตัดจ่าย/ต้นทุน • ย้อนหลัง 2 ปี</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <select id="selectYear" onchange="loadDashboard()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white font-medium"></select>
+          <select id="selectMonth" onchange="loadDashboard()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white font-medium"></select>
+          <button onclick="openEmployeeModal()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium">
+            ตั้งค่าพนักงาน
+          </button>
+          <button onclick="loadDashboard()" class="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-sm font-medium">
+            รีเฟรช
+          </button>
+          <button onclick="window.print()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium">
+            พิมพ์ PDF
+          </button>
+          <button onclick="logout()" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-sm font-medium">
+            ออก
+          </button>
+        </div>
+      </header>
 
-    <!-- Summary Cards -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-        <p class="text-xs text-slate-500">ยอดขายรวมทั้งเดือน</p>
-        <p id="kpiTotal" class="text-2xl font-bold text-indigo-600 mt-1">฿0</p>
-      </div>
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-        <p class="text-xs text-slate-500">เป้าการขายรวมทั้งเดือน</p>
-        <p id="kpiTarget" class="text-2xl font-bold text-slate-800 mt-1">฿0</p>
-      </div>
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-        <p class="text-xs text-slate-500">เทียบเป้า (%)</p>
-        <p id="kpiPercent" class="text-2xl font-bold text-emerald-600 mt-1">0%</p>
-      </div>
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-        <p class="text-xs text-slate-500">ส่วนต่างจากเป้า</p>
-        <p id="kpiDiff" class="text-2xl font-bold text-slate-700 mt-1">฿0</p>
-      </div>
-    </section>
+      <!-- Summary Cards -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <p class="text-xs text-slate-500">ยอดขายรวมทั้งเดือน</p>
+          <p id="kpiTotal" class="text-2xl font-bold text-indigo-600 mt-1">฿0</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <p class="text-xs text-slate-500">เป้าการขายรวมทั้งเดือน</p>
+          <p id="kpiTarget" class="text-2xl font-bold text-slate-800 mt-1">฿0</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <p class="text-xs text-slate-500">เทียบเป้า (%)</p>
+          <p id="kpiPercent" class="text-2xl font-bold text-emerald-600 mt-1">0%</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <p class="text-xs text-slate-500">ส่วนต่างจากเป้า</p>
+          <p id="kpiDiff" class="text-2xl font-bold text-slate-700 mt-1">฿0</p>
+        </div>
+      </section>
 
-    <!-- Payout / Cost Summary Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-amber-200 p-4">
-        <p class="text-xs text-amber-700">รวมตัดจ่ายทั้งเดือน</p>
-        <p id="kpiPayout" class="text-2xl font-bold text-amber-600 mt-1">฿0</p>
-      </div>
-      <div class="bg-white rounded-2xl shadow-sm border border-rose-200 p-4">
-        <p class="text-xs text-rose-700">รวมต้นทุนทั้งเดือน</p>
-        <p id="kpiCost" class="text-2xl font-bold text-rose-600 mt-1">฿0</p>
-      </div>
-      <div class="bg-white rounded-2xl shadow-sm border border-rose-300 p-4">
-        <p class="text-xs text-rose-700">รวมส่วนต่าง (จ่ายเพิ่มจากการตัดทิ้ง)</p>
-        <p id="kpiPayoutDiff" class="text-2xl font-bold text-rose-600 mt-1">฿0</p>
-      </div>
-    </section>
+      <!-- Payout / Cost Summary Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-amber-200 p-5">
+          <p class="text-xs text-amber-700">รวมตัดจ่ายทั้งเดือน</p>
+          <p id="kpiPayout" class="text-2xl font-bold text-amber-600 mt-1">฿0</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-rose-200 p-5">
+          <p class="text-xs text-rose-700">รวมต้นทุนทั้งเดือน</p>
+          <p id="kpiCost" class="text-2xl font-bold text-rose-600 mt-1">฿0</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-rose-300 p-5">
+          <p class="text-xs text-rose-700">รวมส่วนต่าง (จ่ายเพิ่มจากการตัดทิ้ง)</p>
+          <p id="kpiPayoutDiff" class="text-2xl font-bold text-rose-600 mt-1">฿0</p>
+        </div>
+      </section>
+    </div>
 
-    <!-- 4 Dashboard Charts -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <!-- PAGE 2 (Print): Charts 1 & 2 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 print-page print-charts-pair">
       <!-- Chart 1: ประเภทเงินเข้าทั้งเดือน -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col print-chart-box">
         <h3 class="text-sm font-bold text-slate-800 mb-3">1. ประเภทเงินเข้าทั้งเดือน (บาท)</h3>
         <div class="relative flex-1 min-h-[240px]">
           <canvas id="chartPayments"></canvas>
@@ -128,15 +189,18 @@
       </div>
 
       <!-- Chart 2: รายรับทั้งเดือนเทียบเป้า -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col print-chart-box">
         <h3 class="text-sm font-bold text-slate-800 mb-3">2. รายรับทั้งเดือน เทียบ เป้าทั้งเดือน</h3>
         <div class="relative flex-1 min-h-[240px]">
           <canvas id="chartTarget"></canvas>
         </div>
       </div>
+    </section>
 
+    <!-- PAGE 3 (Print): Charts 3 & 4 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 print-page print-charts-pair">
       <!-- Chart 3: สรุปตัดจ่าย ต้นทุน ส่วนต่าง ทั้งเดือน -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col print-chart-box">
         <h3 class="text-sm font-bold text-slate-800 mb-3">3. สรุปตัดจ่าย / ต้นทุน / ส่วนต่าง (ทั้งเดือน)</h3>
         <div class="relative flex-1 min-h-[240px]">
           <canvas id="chartPayoutCost"></canvas>
@@ -144,7 +208,7 @@
       </div>
 
       <!-- Chart 4: ยอดขาย 12 เดือนเปรียบเทียบกัน -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col print-chart-box">
         <h3 class="text-sm font-bold text-slate-800 mb-3">4. ยอดขาย 12 เดือนเปรียบเทียบกัน</h3>
         <div class="relative flex-1 min-h-[240px]">
           <canvas id="chartYearly"></canvas>
@@ -152,15 +216,15 @@
       </div>
     </section>
 
-    <!-- Daily Table -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden page-break">
+    <!-- PAGE 4+ (Print): Daily Table -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-page-last print-table-section">
       <div class="p-4 border-b border-slate-200 flex items-center justify-between">
         <div>
           <h2 id="tableTitle" class="text-base font-bold text-slate-800">ตารางบันทึกรายรับประจำเดือน</h2>
           <p class="text-xs text-slate-500">หมายเหตุ: ผลัดดึกที่เลยเที่ยงคืน ให้นับรวมเป็นวันเดียวกับผลัดเช้าที่เริ่มต้น</p>
         </div>
       </div>
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto print-table-wrap">
         <table class="w-full text-xs text-left">
           <thead class="bg-slate-100 text-slate-700 font-semibold">
             <tr>
@@ -369,6 +433,8 @@
         state.data = res.data;
         state.employees = res.data.config.employees || [];
         document.getElementById('storeTitle').textContent = res.data.config.store_name || 'ระบบบัญชีหลังร้าน';
+        document.getElementById('printPeriodSubtitle').textContent =
+          `ประจำเดือน ${MONTHS_TH[Number(month) - 1]} ${Number(year) + 543} • สรุปรายรับ 3 ผลัด • เป้าการขาย • ตัดจ่าย/ต้นทุน`;
         renderKPIs();
         renderCharts();
         renderTable();
@@ -640,6 +706,11 @@
         showLoading(false);
       }
     }
+
+    // Re-render charts cleanly when printing
+    window.addEventListener('beforeprint', () => {
+      Object.values(state.charts).forEach(c => { if (c) c.resize(); });
+    });
 
     // Initialize
     initSelectors();
