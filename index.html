@@ -40,11 +40,11 @@
       <div class="space-y-3">
         <div>
           <label class="text-xs font-medium text-slate-600">ชื่อผู้ใช้ (Username)</label>
-          <input id="loginUser" type="text" value="admin" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          <input id="loginUser" type="text" placeholder="กรอกชื่อผู้ใช้" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
         </div>
         <div>
           <label class="text-xs font-medium text-slate-600">รหัสผ่าน (Password)</label>
-          <input id="loginPass" type="password" placeholder="ค่าเริ่มต้น: 1234" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          <input id="loginPass" type="password" placeholder="กรอกรหัสผ่าน" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
         </div>
         <button onclick="handleLogin()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
           เข้าสู่ระบบ
@@ -110,9 +110,9 @@
         <p class="text-xs text-rose-700">รวมต้นทุนทั้งเดือน</p>
         <p id="kpiCost" class="text-2xl font-bold text-rose-600 mt-1">฿0</p>
       </div>
-      <div class="bg-white rounded-2xl shadow-sm border border-teal-200 p-4">
-        <p class="text-xs text-teal-700">รวมส่วนต่าง (ตัดจ่าย - ต้นทุน)</p>
-        <p id="kpiPayoutDiff" class="text-2xl font-bold text-teal-600 mt-1">฿0</p>
+      <div class="bg-white rounded-2xl shadow-sm border border-rose-300 p-4">
+        <p class="text-xs text-rose-700">รวมส่วนต่าง (จ่ายเพิ่มจากการตัดทิ้ง)</p>
+        <p id="kpiPayoutDiff" class="text-2xl font-bold text-rose-600 mt-1">฿0</p>
       </div>
     </section>
 
@@ -174,7 +174,7 @@
               <th class="p-2 border-b text-right bg-indigo-50 text-indigo-800">รวมรายวัน</th>
               <th class="p-2 border-b text-right bg-amber-50 text-amber-800">ตัดจ่าย</th>
               <th class="p-2 border-b text-right bg-rose-50 text-rose-800">ต้นทุน</th>
-              <th class="p-2 border-b text-right bg-teal-50 text-teal-800">ส่วนต่าง</th>
+              <th class="p-2 border-b text-right bg-rose-100 text-rose-800">ส่วนต่าง</th>
               <th class="p-2 border-b">พนักงาน (เช้า / เย็น / ดึก)</th>
               <th class="p-2 border-b text-center no-print">จัดการ</th>
             </tr>
@@ -205,8 +205,8 @@
       <div id="shiftFormsContainer" class="space-y-4"></div>
 
       <!-- Payout & Cost Section -->
-      <div class="bg-teal-50/60 border border-teal-200 rounded-xl p-4 space-y-3">
-        <h4 class="font-bold text-sm text-teal-900">รายการตัดจ่าย & ต้นทุนประจำวัน</h4>
+      <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-4 space-y-3">
+        <h4 class="font-bold text-sm text-rose-900">รายการตัดจ่าย & ต้นทุนประจำวัน</h4>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="text-xs font-medium text-amber-800">ตัดจ่าย (บาท)</label>
@@ -219,8 +219,8 @@
               class="w-full mt-1 px-3 py-1.5 bg-white border border-rose-300 rounded-lg text-right font-semibold text-sm" placeholder="0" />
           </div>
           <div>
-            <label class="text-xs font-medium text-teal-800">ส่วนต่าง (ตัดจ่าย - ต้นทุน)</label>
-            <div id="previewPayoutDiff" class="w-full mt-1 px-3 py-1.5 bg-white/80 border border-teal-300 rounded-lg text-right font-bold text-sm text-teal-700">
+            <label class="text-xs font-medium text-rose-800">ส่วนต่าง (จ่ายเพิ่ม)</label>
+            <div id="previewPayoutDiff" class="w-full mt-1 px-3 py-1.5 bg-rose-50 border border-rose-300 rounded-lg text-right font-bold text-sm text-rose-600">
               ฿0
             </div>
           </div>
@@ -283,6 +283,10 @@
     };
 
     const fmt = n => '฿' + Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 });
+    const fmtNeg = n => {
+      const val = Math.abs(Number(n) || 0);
+      return val === 0 ? '฿0' : '-฿' + val.toLocaleString('th-TH', { maximumFractionDigits: 2 });
+    };
     const showLoading = show => {
       const el = document.getElementById('loadingOverlay');
       el.classList.toggle('hidden', !show);
@@ -390,8 +394,8 @@
       document.getElementById('kpiCost').textContent = fmt(d.monthCost || 0);
       const pDiff = (d.monthPayout || 0) - (d.monthCost || 0);
       const pDiffEl = document.getElementById('kpiPayoutDiff');
-      pDiffEl.textContent = (pDiff >= 0 ? '+' : '') + fmt(pDiff);
-      pDiffEl.className = `text-2xl font-bold mt-1 ${pDiff >= 0 ? 'text-teal-600' : 'text-rose-600'}`;
+      pDiffEl.textContent = fmtNeg(pDiff);
+      pDiffEl.className = 'text-2xl font-bold mt-1 text-rose-600';
     }
 
     function renderCharts() {
@@ -434,7 +438,29 @@
         }
       });
 
-      // Chart 3: 12 Months
+      // Chart 3: Payout / Cost / Diff (negative)
+      if (state.charts.payoutCost) state.charts.payoutCost.destroy();
+      const monthPayout = d.monthPayout || 0;
+      const monthCost = d.monthCost || 0;
+      const monthPayoutDiff = (monthPayout - monthCost) === 0 ? 0 : -Math.abs(monthPayout - monthCost);
+      state.charts.payoutCost = new Chart(document.getElementById('chartPayoutCost'), {
+        type: 'bar',
+        data: {
+          labels: ['ตัดจ่าย', 'ต้นทุน', 'ส่วนต่าง (จ่ายเพิ่ม)'],
+          datasets: [{
+            data: [monthPayout, monthCost, monthPayoutDiff],
+            backgroundColor: ['#f59e0b', '#f43f5e', '#dc2626'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // Chart 4: 12 Months
       if (state.charts.yearly) state.charts.yearly.destroy();
       state.charts.yearly = new Chart(document.getElementById('chartYearly'), {
         type: 'bar',
@@ -452,28 +478,6 @@
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: { y: { beginAtZero: true } }
-        }
-      });
-
-      // Chart 4: Payout / Cost / Diff
-      if (state.charts.payoutCost) state.charts.payoutCost.destroy();
-      const monthPayout = d.monthPayout || 0;
-      const monthCost = d.monthCost || 0;
-      const monthPayoutDiff = monthPayout - monthCost;
-      state.charts.payoutCost = new Chart(document.getElementById('chartPayoutCost'), {
-        type: 'bar',
-        data: {
-          labels: ['ตัดจ่าย', 'ต้นทุน', 'ส่วนต่าง (ตัดจ่าย - ต้นทุน)'],
-          datasets: [{
-            data: [monthPayout, monthCost, monthPayoutDiff],
-            backgroundColor: ['#f59e0b', '#f43f5e', monthPayoutDiff >= 0 ? '#14b8a6' : '#e11d48'],
-            borderRadius: 8
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } }
         }
       });
     }
@@ -508,7 +512,7 @@
             <td class="p-2 text-right font-bold bg-indigo-50/60 text-indigo-900">${fmt(rec.dailyTotal)}</td>
             <td class="p-2 text-right bg-amber-50/40 text-amber-800">${fmt(rec.payout || 0)}</td>
             <td class="p-2 text-right bg-rose-50/40 text-rose-800">${fmt(rec.cost || 0)}</td>
-            <td class="p-2 text-right font-semibold bg-teal-50/40 ${pDiff >= 0 ? 'text-teal-700' : 'text-rose-600'}">${fmt(pDiff)}</td>
+            <td class="p-2 text-right font-semibold bg-rose-50/60 text-rose-600">${fmtNeg(pDiff)}</td>
             <td class="p-2 text-[11px] text-slate-600">${staffText}</td>
             <td class="p-2 text-center no-print">
               <button onclick="openEntryModal('${dateStr}')" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-xs">
@@ -524,10 +528,9 @@
     function calcModalPayoutDiff() {
       const payout = Number(document.getElementById('inputPayout').value) || 0;
       const cost = Number(document.getElementById('inputCost').value) || 0;
-      const diff = payout - cost;
       const el = document.getElementById('previewPayoutDiff');
-      el.textContent = (diff >= 0 ? '' : '') + fmt(diff);
-      el.className = `w-full mt-1 px-3 py-1.5 bg-white/80 border border-teal-300 rounded-lg text-right font-bold text-sm ${diff >= 0 ? 'text-teal-700' : 'text-rose-600'}`;
+      el.textContent = fmtNeg(payout - cost);
+      el.className = 'w-full mt-1 px-3 py-1.5 bg-rose-50 border border-rose-300 rounded-lg text-right font-bold text-sm text-rose-600';
     }
 
     function openEntryModal(dateStr) {
